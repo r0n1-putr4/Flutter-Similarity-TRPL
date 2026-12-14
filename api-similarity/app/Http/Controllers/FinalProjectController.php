@@ -12,11 +12,14 @@ class FinalProjectController extends Controller
         // Logic to retrieve and return final projects
         $finalProjects = FinalProject::all();
         if ($finalProjects->isEmpty()) {
-            return response()->json(['message' => 'No final projects found'], 404);
+            return response()->json(
+                [
+                    'status' => false,
+                    'message' => 'No final projects found'
+                ]
+            );
         }
 
         return response()->json($finalProjects);
     }
-
-
 }
