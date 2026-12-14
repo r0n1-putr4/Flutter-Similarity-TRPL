@@ -5,6 +5,7 @@ import 'package:project_trpl_similarity/models/delete_model.dart';
 import 'package:project_trpl_similarity/models/tugas_akhir_model.dart';
 import 'package:http/http.dart' as http;
 import 'package:project_trpl_similarity/pages/tugas_akhir/ta_tambah_page.dart';
+import 'package:project_trpl_similarity/pages/tugas_akhir/ta_update_page.dart';
 
 class TugasAkhirPage extends StatefulWidget {
   const TugasAkhirPage({super.key});
@@ -65,8 +66,6 @@ class _TugasAkhirPageState extends State<TugasAkhirPage> {
     }
   }
 
-
-
   @override
   void initState() {
     // TODO: implement initState
@@ -109,17 +108,20 @@ class _TugasAkhirPageState extends State<TugasAkhirPage> {
                           ),
                           trailing: PopupMenuButton(
                             onSelected: (value) {
-                              if (value == 'detail') {
-                                print('Detail');
-                              } else if (value == 'edit') {
-                                print('Edit');
+                              if (value == 'edit') {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => TaUpdatePage(itemTa: itemJudulTa),
+                                  ),
+                                );
                               } else if (value == 'delete') {
                                 deleteTugasAkhir(itemJudulTa.id);
                               }
                             },
                             itemBuilder: (context) => [
                               PopupMenuItem(
-                                value: 'detail',
+                                value: 'edit',
                                 child: Row(
                                   children: [
                                     Icon(Icons.edit, size: 20),
@@ -161,7 +163,10 @@ class _TugasAkhirPageState extends State<TugasAkhirPage> {
         backgroundColor: Colors.blue,
         child: Icon(Icons.add, color: Colors.white),
         onPressed: () {
-          Navigator.push(context, MaterialPageRoute(builder: (_)=>TaTambahPage()));
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => TaTambahPage()),
+          );
         },
       ),
     );

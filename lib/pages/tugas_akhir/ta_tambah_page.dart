@@ -1,4 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:project_trpl_similarity/config/api_client.dart';
+import 'package:project_trpl_similarity/models/delete_model.dart';
+import 'package:http/http.dart' as http;
+import 'package:project_trpl_similarity/pages/tugas_akhir/tugas_akhir_page.dart';
 
 class TaTambahPage extends StatefulWidget {
   const TaTambahPage({super.key});
@@ -10,14 +14,37 @@ class TaTambahPage extends StatefulWidget {
 class _TaTambahPageState extends State<TaTambahPage> {
   TextEditingController judulController = TextEditingController();
   TextEditingController abstrakController = TextEditingController();
+  TextEditingController tahunController = TextEditingController();
   //Key Form
   final _formKey = GlobalKey<FormState>();
+
+  bool isLoading = false;
+
+  Future<DeleteModel> insertTa(
+    String judul,
+    String abstrak,
+    String tahun,
+  ) async {
+    try{
+      final response = await http.post(
+        Uri.parse("${ApiClient.BASE_URL}/final-projects"),
+        body: {"judul": judul, "abstrak": abstrak, "tahun": tahun},
+      );
+
+      return deleteModelFromJson(response.body);
+    }
+    catch(e){
+      return throw Exception("Error : $e");
+    }
+
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text("Tugas Akhir")),
-      body: Form(
+      body: SingleChildScrollView(child: Form(
+        key: _formKey,
         child: Padding(
           padding: EdgeInsets.all(8),
           child: Column(
@@ -70,7 +97,7 @@ class _TaTambahPageState extends State<TaTambahPage> {
               SizedBox(height: 15),
               Text("Tahun"),
               TextFormField(
-                controller: judulController,
+                controller: tahunController,
                 decoration: InputDecoration(
                   hintText: "Masukan Tahun",
                   prefixIcon: Icon(Icons.calendar_month, color: Colors.red),
@@ -86,16 +113,75 @@ class _TaTambahPageState extends State<TaTambahPage> {
               ),
               SizedBox(height: 15),
               ElevatedButton(
-                  style: ElevatedButton.styleFrom (
-                    minimumSize: Size(double.infinity, 50),
-                    backgroundColor: Colors.blue,
-                    foregroundColor: Colors.white
+                style: ElevatedButton.styleFrom(
+                  minimumSize: Size(double.infinity, 50),
+                  backgroundColor: Colors.blue,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: isLoading
+                    ? null
+                    : () async {
+                  bool formValid = _formKey.currentState!.validate();
+                  if (!formValid) {
+                    return;
+                  }
+
+                  setState(() => isLoading = true);
+
+
+                  try {
+                    final hasilInsert = await insertTa(
+                      judulController.text,
+                      abstrakController.text,
+                      tahunController.text,
+                    );
+                    if (hasilInsert.status) {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => TugasAkhirPage(),
+                        ),
+                      );
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(hasilInsert.message),
+                          backgroundColor: Colors.red,
+                        ),
+                      );
+                    }
+                  } catch (e) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text("Terjadi kesalahan: $e"),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                  } finally {
+                    setState(() => isLoading = false);
+                  }
+                },
+                child: isLoading
+                    ? const SizedBox(
+                  height: 22,
+                  width: 22,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
                   ),
-                  onPressed: (){}, child: Text("SIMPAN"))
+                )
+                    : const Text(
+                  "SIMPAN",
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
             ],
           ),
         ),
-      ),
+      ),),
     );
   }
 }
