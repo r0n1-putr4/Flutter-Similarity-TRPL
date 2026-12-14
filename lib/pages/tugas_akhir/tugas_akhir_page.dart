@@ -1,5 +1,7 @@
+import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:project_trpl_similarity/config/api_client.dart';
+import 'package:project_trpl_similarity/models/delete_model.dart';
 import 'package:project_trpl_similarity/models/tugas_akhir_model.dart';
 import 'package:http/http.dart' as http;
 
@@ -23,6 +25,46 @@ class _TugasAkhirPageState extends State<TugasAkhirPage> {
       return throw Exception("Error : $e");
     }
   }
+
+  Future<void> deleteTugasAkhir(int id) async {
+    // simpan messenger sebelum await agar aman dipakai setelahnya
+    final messenger = ScaffoldMessenger.of(context);
+
+    try {
+      final response = await http.delete(
+        Uri.parse("${ApiClient.BASE_URL}/final-projects/$id"),
+      );
+
+      // ubah balasan server ({"status": ..., "message": ...}) menjadi objek
+      final hasil = deleteModelFromJson(response.body);
+      if (!mounted) return;
+
+      if (hasil.status) {
+        // hapus item dari list, tanpa memuat ulang data dari server
+        setState(() {
+          // _daftar.removeWhere((item) => item.id == id);
+          _tugasAkhir = getTugasAkhir();
+        });
+
+        messenger.showSnackBar(
+          SnackBar(content: Text(hasil.message), backgroundColor: Colors.green),
+        );
+      } else {
+        messenger.showSnackBar(
+          SnackBar(content: Text(hasil.message), backgroundColor: Colors.red),
+        );
+      }
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text("Terjadi kesalahan: $e"),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
+
 
   @override
   void initState() {
@@ -60,7 +102,50 @@ class _TugasAkhirPageState extends State<TugasAkhirPage> {
                           leading: ExcludeSemantics(
                             child: CircleAvatar(child: Text('$index')),
                           ),
-                          title: Text(itemJudulTa.judul,textAlign: TextAlign.justify,),
+                          title: Text(
+                            itemJudulTa.judul,
+                            textAlign: TextAlign.justify,
+                          ),
+                          trailing: PopupMenuButton(
+                            onSelected: (value) {
+                              if (value == 'detail') {
+                                print('Detail');
+                              } else if (value == 'edit') {
+                                print('Edit');
+                              } else if (value == 'delete') {
+                                deleteTugasAkhir(itemJudulTa.id);
+                              }
+                            },
+                            itemBuilder: (context) => [
+                              PopupMenuItem(
+                                value: 'detail',
+                                child: Row(
+                                  children: [
+                                    Icon(Icons.edit, size: 20),
+                                    SizedBox(width: 10),
+                                    Text('Edit'),
+                                  ],
+                                ),
+                              ),
+                              PopupMenuItem(
+                                value: 'delete',
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.delete,
+                                      size: 20,
+                                      color: Colors.red,
+                                    ),
+                                    SizedBox(width: 10),
+                                    Text(
+                                      'Delete',
+                                      style: TextStyle(color: Colors.red),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
@@ -70,6 +155,11 @@ class _TugasAkhirPageState extends State<TugasAkhirPage> {
             );
           }
         },
+      ),
+      floatingActionButton: FloatingActionButton(
+        backgroundColor: Colors.blue,
+        child: Icon(Icons.add, color: Colors.white),
+        onPressed: () {},
       ),
     );
   }

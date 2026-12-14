@@ -22,6 +22,7 @@ class MyApp extends StatelessWidget {
           elevation: 0,
         )
       ),
+      debugShowCheckedModeBanner: false,
       home: const TugasAkhirPage(),
     );
   }

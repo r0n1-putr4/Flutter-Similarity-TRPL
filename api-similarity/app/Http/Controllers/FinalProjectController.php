@@ -103,6 +103,7 @@ class FinalProjectController extends Controller
 
     public function destroy($id)
     {
+        
         try {
             // Logic to delete a final project
             $finalProject = FinalProject::find($id);
