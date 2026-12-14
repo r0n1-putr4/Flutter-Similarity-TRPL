@@ -66,6 +66,36 @@ class _TugasAkhirPageState extends State<TugasAkhirPage> {
     }
   }
 
+  void konfirmasi(ListJudulTa itemTa){
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          icon: Icon(
+            Icons.check_circle,
+            color: Colors.green,
+            size: 60,
+          ),
+          title: Text('Konfirmasi'),
+          content: Text('Apakah Anda yakin menghapus? ${itemTa.judul}'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text('Batal'),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+                deleteTugasAkhir(itemTa.id);
+              },
+              child: Text('Delete'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   void initState() {
     // TODO: implement initState
@@ -76,7 +106,10 @@ class _TugasAkhirPageState extends State<TugasAkhirPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("List Judul Tugas Akhir")),
+      appBar: AppBar(
+        title: Text("List Judul Tugas Akhir"),
+        automaticallyImplyLeading: false,
+      ),
       body: FutureBuilder<TugasAkhirModel>(
         future: _tugasAkhir,
         builder: (context, snapshot) {
@@ -112,11 +145,12 @@ class _TugasAkhirPageState extends State<TugasAkhirPage> {
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                    builder: (_) => TaUpdatePage(itemTa: itemJudulTa),
+                                    builder: (_) =>
+                                        TaUpdatePage(itemTa: itemJudulTa),
                                   ),
                                 );
                               } else if (value == 'delete') {
-                                deleteTugasAkhir(itemJudulTa.id);
+                                konfirmasi(itemJudulTa);
                               }
                             },
                             itemBuilder: (context) => [
@@ -163,6 +197,7 @@ class _TugasAkhirPageState extends State<TugasAkhirPage> {
         backgroundColor: Colors.blue,
         child: Icon(Icons.add, color: Colors.white),
         onPressed: () {
+
           Navigator.push(
             context,
             MaterialPageRoute(builder: (_) => TaTambahPage()),

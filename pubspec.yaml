@@ -38,6 +38,7 @@ dependencies:
   http: ^1.7.0
   awesome_dialog: ^3.3.0
 
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
