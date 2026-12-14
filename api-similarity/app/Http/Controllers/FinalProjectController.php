@@ -14,4 +14,5 @@ class FinalProjectController extends Controller
 
         return response()->json($finalProjects);
     }
+    
 }
