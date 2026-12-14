@@ -8,7 +8,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit;
 }
 
-
 /*
 |--------------------------------------------------------------------------
 | Create The Application

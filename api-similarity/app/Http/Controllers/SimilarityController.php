@@ -11,7 +11,7 @@ class SimilarityController extends Controller
     public function index()
     {
         $finalProjects = FinalProject::all();
-        $judulUsulan = "Pengembangan Aplikasi Manajemen Proyek Berbasis Web Menggunakan Metode Scrum"; // Ganti dengan judul usulan yang ingin dibandingkan
+        $judulUsulan = "Metode Scrum"; // Ganti dengan judul usulan yang ingin dibandingkan
         $bestSim = 0;
         $bestMatch = "";
 
@@ -23,12 +23,25 @@ class SimilarityController extends Controller
             }
         }
         $common = $this->commonWords($judulUsulan, $bestMatch);
-        $similarList[] = [
+        $similarList = [
             'judul_usulan' => $judulUsulan,
             'judul_db' => $bestMatch,
             'kata_sama' => implode(", ", $common),
             'similarity' => round($bestSim * 100, 2)
         ];
+
+        if ($bestSim >= 0.8) {
+            $similarList['level'] = 'Sangat Tinggi';
+        } elseif ($bestSim >= 0.6) {
+            $similarList['level'] = 'Tinggi';
+        } elseif ($bestSim >= 0.4) {
+            $similarList['level'] = 'Sedang';
+        } elseif ($bestSim >= 0.2) {
+            $similarList['level'] = 'Rendah';
+        } else {
+            $similarList['level'] = 'Sangat Rendah';
+        }
+
         echo json_encode([            
             'similarity' => $similarList
         ]);
