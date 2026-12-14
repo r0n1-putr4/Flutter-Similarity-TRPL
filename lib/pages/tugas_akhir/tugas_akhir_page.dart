@@ -4,6 +4,7 @@ import 'package:project_trpl_similarity/config/api_client.dart';
 import 'package:project_trpl_similarity/models/delete_model.dart';
 import 'package:project_trpl_similarity/models/tugas_akhir_model.dart';
 import 'package:http/http.dart' as http;
+import 'package:project_trpl_similarity/pages/tugas_akhir/plagiat_page.dart';
 import 'package:project_trpl_similarity/pages/tugas_akhir/ta_tambah_page.dart';
 import 'package:project_trpl_similarity/pages/tugas_akhir/ta_update_page.dart';
 
@@ -66,16 +67,12 @@ class _TugasAkhirPageState extends State<TugasAkhirPage> {
     }
   }
 
-  void konfirmasi(ListJudulTa itemTa){
+  void konfirmasi(ListJudulTa itemTa) {
     showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
-          icon: Icon(
-            Icons.check_circle,
-            color: Colors.green,
-            size: 60,
-          ),
+          icon: Icon(Icons.check_circle, color: Colors.green, size: 60),
           title: Text('Konfirmasi'),
           content: Text('Apakah Anda yakin menghapus? ${itemTa.judul}'),
           actions: [
@@ -109,6 +106,14 @@ class _TugasAkhirPageState extends State<TugasAkhirPage> {
       appBar: AppBar(
         title: Text("List Judul Tugas Akhir"),
         automaticallyImplyLeading: false,
+        actions: [
+          IconButton(
+            icon: Icon(Icons.plagiarism),
+            onPressed: () {
+              Navigator.push(context, MaterialPageRoute(builder: (_)=>PlagiatPage()));
+            },
+          ),
+        ],
       ),
       body: FutureBuilder<TugasAkhirModel>(
         future: _tugasAkhir,
@@ -197,7 +202,6 @@ class _TugasAkhirPageState extends State<TugasAkhirPage> {
         backgroundColor: Colors.blue,
         child: Icon(Icons.add, color: Colors.white),
         onPressed: () {
-
           Navigator.push(
             context,
             MaterialPageRoute(builder: (_) => TaTambahPage()),
