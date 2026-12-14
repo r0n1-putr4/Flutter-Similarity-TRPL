@@ -17,5 +17,12 @@ $router->get('/', function () use ($router) {
     return $router->app->version();
 });
 
-$router->get('/final-projects', 'FinalProjectController@index');
+$router->group(['prefix' => '/final-projects'], function () use ($router) {
+    // Define your API routes here
+    $router->get('/', 'FinalProjectController@index');
+    $router->post('/', 'FinalProjectController@store');
+    $router->put('/{id}', 'FinalProjectController@update');
+    $router->delete('/{id}', 'FinalProjectController@destroy');   
+});
+
 $router->get('/similarity', 'SimilarityController@index');
