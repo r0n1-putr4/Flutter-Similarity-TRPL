@@ -1,0 +1,155 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\FinalProject;
+use Illuminate\Http\Request;
+
+class SimilarityController extends Controller
+{
+    //
+    public function index()
+    {
+        $finalProjects = FinalProject::all();
+        $judulUsulan = "Pengembangan Aplikasi Manajemen Proyek Berbasis Web Menggunakan Metode Scrum"; // Ganti dengan judul usulan yang ingin dibandingkan
+        $bestSim = 0;
+        $bestMatch = "";
+
+        foreach ($finalProjects as $ta) {
+            $sim = $this->cosineSimilarity($judulUsulan, $ta->judul);
+            if ($sim > $bestSim) {
+                $bestSim = $sim;
+                $bestMatch = $ta->judul;
+            }
+        }
+        $common = $this->commonWords($judulUsulan, $bestMatch);
+        $similarList[] = [
+            'judul_usulan' => $judulUsulan,
+            'judul_db' => $bestMatch,
+            'kata_sama' => implode(", ", $common),
+            'similarity' => round($bestSim * 100, 2)
+        ];
+        echo json_encode([            
+            'similarity' => $similarList
+        ]);
+
+    }
+
+    // Tujuan: Melakukan empat proses pengolahan teks:
+    // 1. Case Folding: mengubah huruf menjadi lowercase.
+    // 2. Cleaning: membersihkan karakter khusus.
+    // 3. Tokenizing: memecah kalimat menjadi kata.
+    // 4. Stopword Removal: menghilangkan kata yang ditentukan sebagai stopword.
+    function tokenize($text)
+    {
+        // ubah ke lowercase
+        $text = strtolower($text);
+        // hapus karakter non huruf/angka
+        $text = preg_replace('/[^a-z0-9\s]/', ' ', $text);
+        $words = preg_split('/\s+/', $text, -1, PREG_SPLIT_NO_EMPTY);
+
+        // daftar stopwords umum
+        $stopwords = [
+            'sistem',
+            'informasi',
+            'aplikasi',
+            'rancang',
+            'bangun',
+            'penggunaan',
+            'implementasi',
+            'berbasis',
+            'untuk',
+            'dengan',
+            'dan',
+            'pada',
+            'yang',
+            'studi',
+            'kasus',
+            'metode',
+            'algoritma',
+            'analisis',
+            'perancangan',
+            'model',
+            'data',
+            'menggunakan',
+            'deteksi'
+        ];
+
+        $filtered = [];
+        foreach ($words as $w) {
+            if (!in_array($w, $stopwords)) {
+                $filtered[] = $w;
+            }
+        }
+        return $filtered;
+    }
+
+    // Term Frequency (TF)
+    // Menghitung frekuensi kemunculan setiap kata dan melakukan normalisasi berdasarkan jumlah kata.
+    function buildTf($words)
+    {
+        $tf = [];
+        $count = count($words);
+        foreach ($words as $w) {
+            if (!isset($tf[$w])) $tf[$w] = 0;
+            $tf[$w]++;
+        }
+        // normalisasi
+        foreach ($tf as $w => $c) {
+            $tf[$w] = $c / $count;
+        }
+        return $tf;
+    }
+    
+    // Cosine Similarity
+    // Menghitung tingkat kemiripan dua judul menggunakan representasi vektor kata
+    // Tahapan di dalam fungsi:
+    // 1. Memanggil preprocessing.
+    // 2. Menghitung TF masing-masing judul.
+    // 3. Menggabungkan seluruh kata unik.
+    // 4. Membentuk vektor.
+    // 5. Menghitung dot product.
+    // 6. Menghitung magnitude.
+    // 7. Menghasilkan nilai Cosine Similarity.
+    function cosineSimilarity($str1, $str2)
+    {
+        $words1 = $this->tokenize($str1);
+        $words2 = $this->tokenize($str2);
+
+        $tf1 = $this->buildTf($words1);
+        $tf2 = $this->buildTf($words2);
+
+        $allWords = array_unique(array_merge(array_keys($tf1), array_keys($tf2)));
+
+        $vec1 = [];
+        $vec2 = [];
+
+        foreach ($allWords as $w) {
+            $vec1[] = isset($tf1[$w]) ? $tf1[$w] : 0;
+            $vec2[] = isset($tf2[$w]) ? $tf2[$w] : 0;
+        }
+
+        $dotProduct = 0;
+        $mag1 = 0;
+        $mag2 = 0;
+        for ($i = 0; $i < count($vec1); $i++) {
+            $dotProduct += $vec1[$i] * $vec2[$i];
+            $mag1 += pow($vec1[$i], 2);
+            $mag2 += pow($vec2[$i], 2);
+        }
+
+        if ($mag1 == 0 || $mag2 == 0) return 0;
+
+        return $dotProduct / (sqrt($mag1) * sqrt($mag2));
+    }
+
+    // pencarian kata yang sama
+    // Menampilkan kata-kata yang sama antara judul usulan dan judul database setelah preprocessing.
+    function commonWords($str1, $str2)
+    {
+        $words1 = $this->tokenize($str1);
+        $words2 = $this->tokenize($str2);
+        return array_values(array_intersect($words1, $words2));
+    }  
+    
+}

@@ -16,3 +16,6 @@
 $router->get('/', function () use ($router) {
     return $router->app->version();
 });
+
+$router->get('/final-projects', 'FinalProjectController@index');
+$router->get('/similarity', 'SimilarityController@index');
