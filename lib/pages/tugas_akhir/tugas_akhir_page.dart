@@ -4,6 +4,7 @@ import 'package:project_trpl_similarity/config/api_client.dart';
 import 'package:project_trpl_similarity/models/delete_model.dart';
 import 'package:project_trpl_similarity/models/tugas_akhir_model.dart';
 import 'package:http/http.dart' as http;
+import 'package:project_trpl_similarity/pages/tugas_akhir/ta_tambah_page.dart';
 
 class TugasAkhirPage extends StatefulWidget {
   const TugasAkhirPage({super.key});
@@ -159,7 +160,9 @@ class _TugasAkhirPageState extends State<TugasAkhirPage> {
       floatingActionButton: FloatingActionButton(
         backgroundColor: Colors.blue,
         child: Icon(Icons.add, color: Colors.white),
-        onPressed: () {},
+        onPressed: () {
+          Navigator.push(context, MaterialPageRoute(builder: (_)=>TaTambahPage()));
+        },
       ),
     );
   }
