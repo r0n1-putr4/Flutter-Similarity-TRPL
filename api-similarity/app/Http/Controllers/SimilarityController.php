@@ -51,13 +51,13 @@ class SimilarityController extends Controller
     // Tujuan: Melakukan empat proses pengolahan teks:
     // 1. Case Folding: mengubah huruf menjadi lowercase.
     // 2. Cleaning: membersihkan karakter khusus.
-    // 3. Tokenizing: memecah kalimat menjadi kata.
-    // 4. Stopword Removal: menghilangkan kata yang ditentukan sebagai stopword.
+    // 3. Stopword Removal: menghilangkan kata yang ditentukan sebagai stopword.
+    // 4. Tokenization: memecah teks menjadi kata-kata (token) yang terpisah.
     function tokenize($text)
     {
-        // ubah ke lowercase
+        // 1. Case Folding: mengubah huruf menjadi lowercas
         $text = strtolower($text);
-        // hapus karakter non huruf/angka
+        // 2. Cleaning: membersihkan karakter khusus (@, #, !, dll) dan angka
         $text = preg_replace('/[^a-z0-9\s]/', ' ', $text);
         $words = preg_split('/\s+/', $text, -1, PREG_SPLIT_NO_EMPTY);
 
@@ -88,6 +88,7 @@ class SimilarityController extends Controller
             'deteksi'
         ];
 
+        //4. Tokenization: memecah teks menjadi kata-kata (token) yang terpisah
         $filtered = [];
         foreach ($words as $w) {
             if (!in_array($w, $stopwords)) {
