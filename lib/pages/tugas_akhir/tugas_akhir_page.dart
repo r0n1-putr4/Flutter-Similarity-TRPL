@@ -1,4 +1,3 @@
-import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:project_trpl_similarity/config/api_client.dart';
 import 'package:project_trpl_similarity/models/delete_model.dart';
@@ -128,7 +127,7 @@ class _TugasAkhirPageState extends State<TugasAkhirPage> {
             return ListView.builder(
               itemCount: snapshot.data!.listJudulTa.length,
               itemBuilder: (context, index) {
-                ListJudulTa itemJudulTa = snapshot.data!.listJudulTa[index];
+                final itemJudulTa = snapshot.data!.listJudulTa[index];
                 index++;
                 return Card(
                   child: Padding(

@@ -3,49 +3,61 @@
 namespace App\Http\Controllers;
 
 use App\Models\FinalProject;
+use Exception;
 use Illuminate\Http\Request;
 
 class SimilarityController extends Controller
 {
     //
-    public function index()
+    public function index(Request $request)
     {
-        $finalProjects = FinalProject::all();
-        $judulUsulan = "Metode Scrum"; // Ganti dengan judul usulan yang ingin dibandingkan
-        $bestSim = 0;
-        $bestMatch = "";
+        try {
 
-        foreach ($finalProjects as $ta) {
-            $sim = $this->cosineSimilarity($judulUsulan, $ta->judul);
-            if ($sim > $bestSim) {
-                $bestSim = $sim;
-                $bestMatch = $ta->judul;
+            $this->validate($request,[
+                'judul' => 'required|string|max:255',
+            ]);    
+
+            $finalProjects = FinalProject::all();
+            $judulUsulan = $request->judul;
+            $bestSim = 0;
+            $bestMatch = "";
+
+            foreach ($finalProjects as $ta) {
+                $sim = $this->cosineSimilarity($judulUsulan, $ta->judul);
+                if ($sim > $bestSim) {
+                    $bestSim = $sim;
+                    $bestMatch = $ta->judul;
+                }
             }
+            $common = $this->commonWords($judulUsulan, $bestMatch);
+            $similarList = [
+                'judul_usulan' => $judulUsulan,
+                'judul_db' => $bestMatch,
+                'kata_sama' => implode(", ", $common),
+                'similarity' => round($bestSim * 100, 2)
+            ];
+
+            if ($bestSim >= 0.8) {
+                $similarList['level'] = 'Sangat Tinggi';
+            } elseif ($bestSim >= 0.6) {
+                $similarList['level'] = 'Tinggi';
+            } elseif ($bestSim >= 0.4) {
+                $similarList['level'] = 'Sedang';
+            } elseif ($bestSim >= 0.2) {
+                $similarList['level'] = 'Rendah';
+            } else {
+                $similarList['level'] = 'Sangat Rendah';
+            }
+
+            echo json_encode([
+                'similarity' => $similarList
+            ]);
+        } catch (Exception $e) {
+            return json_encode([
+                'status' => false,
+                'message' => $e->getMessage(),
+            ]);
         }
-        $common = $this->commonWords($judulUsulan, $bestMatch);
-        $similarList = [
-            'judul_usulan' => $judulUsulan,
-            'judul_db' => $bestMatch,
-            'kata_sama' => implode(", ", $common),
-            'similarity' => round($bestSim * 100, 2)
-        ];
-
-        if ($bestSim >= 0.8) {
-            $similarList['level'] = 'Sangat Tinggi';
-        } elseif ($bestSim >= 0.6) {
-            $similarList['level'] = 'Tinggi';
-        } elseif ($bestSim >= 0.4) {
-            $similarList['level'] = 'Sedang';
-        } elseif ($bestSim >= 0.2) {
-            $similarList['level'] = 'Rendah';
-        } else {
-            $similarList['level'] = 'Sangat Rendah';
-        }
-
-        echo json_encode([            
-            'similarity' => $similarList
-        ]);
-
     }
 
     // Tujuan: Melakukan empat proses pengolahan teks:
@@ -114,7 +126,7 @@ class SimilarityController extends Controller
         }
         return $tf;
     }
-    
+
     // Cosine Similarity
     // Menghitung tingkat kemiripan dua judul menggunakan representasi vektor kata
     // Tahapan di dalam fungsi:
@@ -164,6 +176,5 @@ class SimilarityController extends Controller
         $words1 = $this->tokenize($str1);
         $words2 = $this->tokenize($str2);
         return array_values(array_intersect($words1, $words2));
-    }  
-    
+    }
 }

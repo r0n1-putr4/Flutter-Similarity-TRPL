@@ -25,4 +25,4 @@ $router->group(['prefix' => '/final-projects'], function () use ($router) {
     $router->delete('/{id}', 'FinalProjectController@destroy');   
 });
 
-$router->get('/similarity', 'SimilarityController@index');
+$router->post('/similarity', 'SimilarityController@index');
