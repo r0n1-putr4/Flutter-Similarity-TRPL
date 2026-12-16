@@ -36,7 +36,7 @@ class Similarity {
   String judulUsulan;
   String judulDb;
   String kataSama;
-  int similarity;
+  double similarity;
   String level;
 
   Similarity({
