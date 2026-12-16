@@ -9,17 +9,25 @@ SimilarityModel similarityModelFromJson(String str) => SimilarityModel.fromJson(
 String similarityModelToJson(SimilarityModel data) => json.encode(data.toJson());
 
 class SimilarityModel {
+  bool status;
+  String message;
   Similarity similarity;
 
   SimilarityModel({
+    required this.status,
+    required this.message,
     required this.similarity,
   });
 
   factory SimilarityModel.fromJson(Map<String, dynamic> json) => SimilarityModel(
+    status: json["status"],
+    message: json["message"],
     similarity: Similarity.fromJson(json["similarity"]),
   );
 
   Map<String, dynamic> toJson() => {
+    "status": status,
+    "message": message,
     "similarity": similarity.toJson(),
   };
 }
@@ -55,4 +63,3 @@ class Similarity {
     "level": level,
   };
 }
-

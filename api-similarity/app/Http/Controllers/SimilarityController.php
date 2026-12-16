@@ -50,6 +50,8 @@ class SimilarityController extends Controller
             }
 
             echo json_encode([
+                'status' => true,
+                'message' => "Berhasil menghitung similarity",
                 'similarity' => $similarList
             ]);
         } catch (Exception $e) {
