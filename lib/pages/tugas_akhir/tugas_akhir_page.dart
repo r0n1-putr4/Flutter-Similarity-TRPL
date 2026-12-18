@@ -17,10 +17,13 @@ class TugasAkhirPage extends StatefulWidget {
 class _TugasAkhirPageState extends State<TugasAkhirPage> {
   late Future<TugasAkhirModel> _tugasAkhir;
 
-  Future<TugasAkhirModel> getTugasAkhir() async {
+  Future<TugasAkhirModel> getTugasAkhir([String judul=""]) async {
     try {
       final response = await http.get(
-        Uri.parse("${ApiClient.BASE_URL}/final-projects"),
+        Uri.parse("${ApiClient.BASE_URL}/final-projects").replace(
+            queryParameters: {
+             'judul': judul,
+            }),
       );
       return tugasAkhirModelFromJson(response.body);
     } catch (e) {
@@ -114,73 +117,79 @@ class _TugasAkhirPageState extends State<TugasAkhirPage> {
           ),
         ],
       ),
-      body: FutureBuilder<TugasAkhirModel>(
-        future: _tugasAkhir,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return Center(child: CircularProgressIndicator());
-          } else if (snapshot.hasError) {
-            return Center(child: Text("Tidak Terhubung ke API"));
-          } else if (snapshot.data!.listJudulTa.isEmpty) {
-            return Center(child: Text("Data Kosong/Tidak Ditemukan"));
-          } else {
-            return ListView.builder(
-              itemCount: snapshot.data!.listJudulTa.length,
-              itemBuilder: (context, index) {
-                final itemJudulTa = snapshot.data!.listJudulTa[index];
-                index++;
-                return Card(
-                  child: Padding(
-                    padding: EdgeInsets.all(2),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        ListTile(
-                          leading: ExcludeSemantics(
-                            child: CircleAvatar(child: Text('$index')),
-                          ),
-                          title: Text(
-                            itemJudulTa.judul,
-                            textAlign: TextAlign.justify,
-                          ),
-                          trailing: PopupMenuButton(
-                            onSelected: (value) {
-                              if (value == 'edit') {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) =>
-                                        TaUpdatePage(itemTa: itemJudulTa),
-                                  ),
-                                );
-                              } else if (value == 'delete') {
-                                konfirmasi(itemJudulTa);
-                              }
-                            },
-                            itemBuilder: (context) => [
-                              PopupMenuItem(
-                                value: 'edit',
-                                child: Row(
-                                  children: [
-                                    Icon(Icons.edit, size: 20),
-                                    SizedBox(width: 10),
-                                    Text('Edit'),
-                                  ],
+      body: Column(
+        children: [
+          Expanded(
+            child: FutureBuilder<TugasAkhirModel>(
+              future: _tugasAkhir,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return Center(child: CircularProgressIndicator());
+                } else if (snapshot.hasError) {
+                  return Center(child: Text("Tidak Terhubung ke API"));
+                } else if (snapshot.data!.listJudulTa.isEmpty) {
+                  return Center(child: Text("Data Kosong/Tidak Ditemukan"));
+                } else {
+                  return ListView.builder(
+                    itemCount: snapshot.data!.listJudulTa.length,
+                    itemBuilder: (context, index) {
+                      final itemJudulTa = snapshot.data!.listJudulTa[index];
+                      index++;
+                      return Card(
+                        child: Padding(
+                          padding: EdgeInsets.all(2),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              ListTile(
+                                leading: ExcludeSemantics(
+                                  child: CircleAvatar(child: Text('$index')),
                                 ),
-                              ),
-                              PopupMenuItem(
-                                value: 'delete',
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      Icons.delete,
-                                      size: 20,
-                                      color: Colors.red,
+                                title: Text(
+                                  itemJudulTa.judul,
+                                  textAlign: TextAlign.justify,
+                                ),
+                                trailing: PopupMenuButton(
+                                  onSelected: (value) {
+                                    if (value == 'edit') {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) =>
+                                              TaUpdatePage(itemTa: itemJudulTa),
+                                        ),
+                                      );
+                                    } else if (value == 'delete') {
+                                      konfirmasi(itemJudulTa);
+                                    }
+                                  },
+                                  itemBuilder: (context) => [
+                                    PopupMenuItem(
+                                      value: 'edit',
+                                      child: Row(
+                                        children: [
+                                          Icon(Icons.edit, size: 20),
+                                          SizedBox(width: 10),
+                                          Text('Edit'),
+                                        ],
+                                      ),
                                     ),
-                                    SizedBox(width: 10),
-                                    Text(
-                                      'Delete',
-                                      style: TextStyle(color: Colors.red),
+                                    PopupMenuItem(
+                                      value: 'delete',
+                                      child: Row(
+                                        children: [
+                                          Icon(
+                                            Icons.delete,
+                                            size: 20,
+                                            color: Colors.red,
+                                          ),
+                                          SizedBox(width: 10),
+                                          Text(
+                                            'Delete',
+                                            style: TextStyle(color: Colors.red),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -188,14 +197,14 @@ class _TugasAkhirPageState extends State<TugasAkhirPage> {
                             ],
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                );
+                      );
+                    },
+                  );
+                }
               },
-            );
-          }
-        },
+            ),
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton(
         backgroundColor: Colors.blue,

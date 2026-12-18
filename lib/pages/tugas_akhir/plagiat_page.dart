@@ -39,25 +39,19 @@ class _PlagiatPageState extends State<PlagiatPage> {
           padding: const EdgeInsets.all(20),
           decoration: const BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.vertical(
-              top: Radius.circular(25),
-            ),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
               // Header
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text(
                     'Hasil Analisis Similarity',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   IconButton(
                     onPressed: () => Navigator.pop(context),
@@ -154,7 +148,6 @@ class _PlagiatPageState extends State<PlagiatPage> {
                   child: const Text('Tutup'),
                 ),
               ),
-
             ],
           ),
         );
@@ -220,10 +213,9 @@ class _PlagiatPageState extends State<PlagiatPage> {
                         try {
                           final data = await similarity(judulController.text);
 
-                          if(data.status){
+                          if (data.status) {
                             showSimilarityResult(data);
                           }
-
                         } catch (e) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
