@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:project_trpl_similarity/config/session_manager.dart';
-import 'package:project_trpl_similarity/pages/tugas_akhir/tugas_akhir_page.dart';
+import 'package:project_trpl_similarity/pages/home_page.dart';
 import 'package:project_trpl_similarity/pages/user/login_page.dart';
 
 void main() async {
@@ -29,7 +29,9 @@ class MyApp extends StatelessWidget {
         )
       ),
       debugShowCheckedModeBanner: false,
-      home: const LoginPage(),
+      home: SessionManager.isLogin()
+          ? const HomePage()
+          : const LoginPage(),
     );
   }
 }
