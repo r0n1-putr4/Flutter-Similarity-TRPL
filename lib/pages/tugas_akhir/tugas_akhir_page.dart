@@ -104,17 +104,11 @@ class _TugasAkhirPageState extends State<TugasAkhirPage> {
     _tugasAkhir = getTugasAkhir();
   }
 
-  Future<void> checkLogin() async {
-    bool status = await SessionManager.isLogin();
-
+  void checkLogin() async {
+    bool login = SessionManager.isLogin();
     if (!mounted) return;
 
-    if (status) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => const HomePage()),
-      );
-    } else {
+    if (!login) {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (context) => const LoginPage()),

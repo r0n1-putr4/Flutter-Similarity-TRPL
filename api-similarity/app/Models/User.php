@@ -18,9 +18,7 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
      *
      * @var string[]
      */
-    protected $fillable = [
-        'name', 'email',
-    ];
+    protected $guarded = ["id"];
 
     /**
      * The attributes excluded from the model's JSON form.
