@@ -1,7 +1,13 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:project_trpl_similarity/config/session_manager.dart';
 import 'package:project_trpl_similarity/pages/tugas_akhir/tugas_akhir_page.dart';
+import 'package:project_trpl_similarity/pages/user/login_page.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await SessionManager.init();
+
   runApp(const MyApp());
 }
 
@@ -23,7 +29,7 @@ class MyApp extends StatelessWidget {
         )
       ),
       debugShowCheckedModeBanner: false,
-      home: const TugasAkhirPage(),
+      home: const LoginPage(),
     );
   }
 }

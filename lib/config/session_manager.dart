@@ -10,21 +10,17 @@ class SessionManager {
 
   static Future<void> saveSession(
     int id,
-    String username,
-    String fullname,
-    String email,
-    String gambar,
+    String name,
+    String email
   ) async {
     await prefs.setBool('is_login', true);
     await prefs.setInt('id', id);
-    await prefs.setString('username', username);
-    await prefs.setString('fullname', fullname);
+    await prefs.setString('name', name);
     await prefs.setString('email', email);
-    await prefs.setString('gambar', gambar);
   }
 
-  static String? getUsername() {
-    return prefs.getString('username');
+  static String? getMail() {
+    return prefs.getString('email');
   }
 
   static String? getFullname() {

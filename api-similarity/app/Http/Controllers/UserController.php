@@ -26,7 +26,7 @@ class UserController extends Controller
                 return response()->json([
                     'status' => true,
                     'message' => "Berhasil login",
-                    'user'=> $user
+                    'dataUser'=> $user
                 ]);
 
             }else{
