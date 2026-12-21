@@ -26,3 +26,4 @@ $router->group(['prefix' => '/final-projects'], function () use ($router) {
 });
 
 $router->post('/similarity', 'SimilarityController@index');
+$router->post('/user','UserController@login');
