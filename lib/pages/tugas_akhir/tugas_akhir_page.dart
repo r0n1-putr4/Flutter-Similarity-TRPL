@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:project_trpl_similarity/config/api_client.dart';
+import 'package:project_trpl_similarity/config/session_manager.dart';
 import 'package:project_trpl_similarity/models/delete_model.dart';
 import 'package:project_trpl_similarity/models/tugas_akhir_model.dart';
 import 'package:http/http.dart' as http;
+import 'package:project_trpl_similarity/pages/home_page.dart';
 import 'package:project_trpl_similarity/pages/tugas_akhir/plagiat_page.dart';
 import 'package:project_trpl_similarity/pages/tugas_akhir/ta_tambah_page.dart';
 import 'package:project_trpl_similarity/pages/tugas_akhir/ta_update_page.dart';
+import 'package:project_trpl_similarity/pages/user/login_page.dart';
 
 class TugasAkhirPage extends StatefulWidget {
   const TugasAkhirPage({super.key});
@@ -17,13 +20,11 @@ class TugasAkhirPage extends StatefulWidget {
 class _TugasAkhirPageState extends State<TugasAkhirPage> {
   late Future<TugasAkhirModel> _tugasAkhir;
 
-  Future<TugasAkhirModel> getTugasAkhir([String judul=""]) async {
+  Future<TugasAkhirModel> getTugasAkhir([String judul = ""]) async {
     try {
       final response = await http.get(
-        Uri.parse("${ApiClient.BASE_URL}/final-projects").replace(
-            queryParameters: {
-             'judul': judul,
-            }),
+        Uri.parse("${ApiClient.BASE_URL}/final-projects")
+            .replace(queryParameters: {'judul': judul}),
       );
       return tugasAkhirModelFromJson(response.body);
     } catch (e) {
@@ -99,7 +100,26 @@ class _TugasAkhirPageState extends State<TugasAkhirPage> {
   void initState() {
     // TODO: implement initState
     super.initState();
+    checkLogin();
     _tugasAkhir = getTugasAkhir();
+  }
+
+  Future<void> checkLogin() async {
+    bool status = await SessionManager.isLogin();
+
+    if (!mounted) return;
+
+    if (status) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const HomePage()),
+      );
+    } else {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const LoginPage()),
+      );
+    }
   }
 
   @override
@@ -112,7 +132,10 @@ class _TugasAkhirPageState extends State<TugasAkhirPage> {
           IconButton(
             icon: Icon(Icons.plagiarism),
             onPressed: () {
-              Navigator.push(context, MaterialPageRoute(builder: (_)=>PlagiatPage()));
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => PlagiatPage()),
+              );
             },
           ),
         ],
