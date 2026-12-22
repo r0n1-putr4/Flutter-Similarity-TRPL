@@ -5,62 +5,72 @@ namespace App\Http\Controllers;
 use App\Models\FinalProject;
 use Exception;
 use Illuminate\Http\Request;
+use Sastrawi\Dictionary\ArrayDictionary;
+use Sastrawi\StopWordRemover\StopWordRemover;
+use Sastrawi\StopWordRemover\StopWordRemoverFactory;
 
 class SimilarityController extends Controller
 {
     //
-    public function index(Request $request)
-    {
-        try {
 
-            $this->validate($request,[
-                'judul' => 'required|string|max:255',
-            ]);    
+    public function index(){
 
-            $finalProjects = FinalProject::all();
-            $judulUsulan = $request->judul;
-            $bestSim = 0;
-            $bestMatch = "";
-
-            foreach ($finalProjects as $ta) {
-                $sim = $this->cosineSimilarity($judulUsulan, $ta->judul);
-                if ($sim > $bestSim) {
-                    $bestSim = $sim;
-                    $bestMatch = $ta->judul;
-                }
-            }
-            $common = $this->commonWords($judulUsulan, $bestMatch);
-            $similarList = [
-                'judul_usulan' => $judulUsulan,
-                'judul_db' => $bestMatch,
-                'kata_sama' => implode(", ", $common),
-                'similarity' => round($bestSim * 100, 2)
-            ];
-
-            if ($bestSim >= 0.8) {
-                $similarList['level'] = 'Sangat Tinggi';
-            } elseif ($bestSim >= 0.6) {
-                $similarList['level'] = 'Tinggi';
-            } elseif ($bestSim >= 0.4) {
-                $similarList['level'] = 'Sedang';
-            } elseif ($bestSim >= 0.2) {
-                $similarList['level'] = 'Rendah';
-            } else {
-                $similarList['level'] = 'Sangat Rendah';
-            }
-
-            echo json_encode([
-                'status' => true,
-                'message' => "Berhasil menghitung similarity",
-                'similarity' => $similarList
-            ]);
-        } catch (Exception $e) {
-            return json_encode([
-                'status' => false,
-                'message' => $e->getMessage(),
-            ]);
-        }
+        $kalimat_1 = $this->tokenSastrawi("@Pengembangan Aplikasi23 Manajemen Proyek Berbasis Web Menggunakan Metode Scrum");
+        return  response()->json(["kata"=>$kalimat_1]);
     }
+
+    // public function index(Request $request)
+    // {
+    //     try {
+
+    //         $this->validate($request,[
+    //             'judul' => 'required|string|max:255',
+    //         ]);    
+
+    //         $finalProjects = FinalProject::all();
+    //         $judulUsulan = $request->judul;
+    //         $bestSim = 0;
+    //         $bestMatch = "";
+
+    //         foreach ($finalProjects as $ta) {
+    //             $sim = $this->cosineSimilarity($judulUsulan, $ta->judul);
+    //             if ($sim > $bestSim) {
+    //                 $bestSim = $sim;
+    //                 $bestMatch = $ta->judul;
+    //             }
+    //         }
+    //         $common = $this->commonWords($judulUsulan, $bestMatch);
+    //         $similarList = [
+    //             'judul_usulan' => $judulUsulan,
+    //             'judul_db' => $bestMatch,
+    //             'kata_sama' => implode(", ", $common),
+    //             'similarity' => round($bestSim * 100, 2)
+    //         ];
+
+    //         if ($bestSim >= 0.8) {
+    //             $similarList['level'] = 'Sangat Tinggi';
+    //         } elseif ($bestSim >= 0.6) {
+    //             $similarList['level'] = 'Tinggi';
+    //         } elseif ($bestSim >= 0.4) {
+    //             $similarList['level'] = 'Sedang';
+    //         } elseif ($bestSim >= 0.2) {
+    //             $similarList['level'] = 'Rendah';
+    //         } else {
+    //             $similarList['level'] = 'Sangat Rendah';
+    //         }
+
+    //         echo json_encode([
+    //             'status' => true,
+    //             'message' => "Berhasil menghitung similarity",
+    //             'similarity' => $similarList
+    //         ]);
+    //     } catch (Exception $e) {
+    //         return json_encode([
+    //             'status' => false,
+    //             'message' => $e->getMessage(),
+    //         ]);
+    //     }
+    // }
 
     // Tujuan: Melakukan empat proses pengolahan teks:
     // 1. Case Folding: mengubah huruf menjadi lowercase.
@@ -72,8 +82,8 @@ class SimilarityController extends Controller
         // 1. Case Folding: mengubah huruf menjadi lowercas
         $text = strtolower($text);
         // 2. Cleaning: membersihkan karakter khusus (@, #, !, dll) dan angka
-        $text = preg_replace('/[^a-z0-9\s]/', ' ', $text);
-        $words = preg_split('/\s+/', $text, -1, PREG_SPLIT_NO_EMPTY);
+        $text = preg_replace('/[^a-z\s]/', ' ', $text);
+        $text = preg_replace('/\s+/', ' ', trim($text));
 
         // daftar stopwords umum
         $stopwords = [
@@ -112,6 +122,75 @@ class SimilarityController extends Controller
         return $filtered;
     }
 
+    function tokenSastrawi($text){
+
+        // 1. Case Folding
+        $text = strtolower($text);
+
+        // 2. Hapus semua angka
+        $text = preg_replace('/[0-9]+/', '', $text);
+
+        // 3. Hapus karakter khusus
+        $text = preg_replace('/[^a-z\s]/', ' ', $text);
+
+        // 4. Rapikan spasi
+        $text = preg_replace('/\s+/', ' ', trim($text));
+        
+        $factory = new StopWordRemoverFactory();
+
+        // Stopword bawaan
+        $stopwords = $factory->getStopWords();
+
+        // daftar stopwords umum        
+        $customStopwords = [
+            'sistem',
+            'informasi',
+            'aplikasi',
+            'rancang',
+            'bangun',
+            'penggunaan',
+            'implementasi',
+            'berbasis',
+            'untuk',
+            'dengan',
+            'dan',
+            'pada',
+            'yang',
+            'studi',
+            'kasus',
+            'metode',
+            'algoritma',
+            'analisis',
+            'perancangan',
+            'model',
+            'data',
+            'menggunakan',
+            'deteksi'
+        ];
+
+        // Gabungkan stopword
+        $allStopwords = array_merge(
+            $stopwords,
+            $customStopwords
+        );
+
+        // Buat dictionary
+        $dictionary = new ArrayDictionary($allStopwords);
+
+        // Buat remover
+        $stopwordRemover = new StopWordRemover($dictionary);
+
+        
+
+        // Stopword removal
+        $hasil = $stopwordRemover->remove($text);
+
+        return array_values(
+            array_filter(explode(' ', trim($hasil)))
+        );
+
+    }
+
     // Term Frequency (TF)
     // Menghitung frekuensi kemunculan setiap kata dan melakukan normalisasi berdasarkan jumlah kata.
     function buildTf($words)
@@ -141,8 +220,8 @@ class SimilarityController extends Controller
     // 7. Menghasilkan nilai Cosine Similarity.
     function cosineSimilarity($str1, $str2)
     {
-        $words1 = $this->tokenize($str1);
-        $words2 = $this->tokenize($str2);
+        $words1 = $this->tokenSastrawi($str1);
+        $words2 = $this->tokenSastrawi($str2);
 
         $tf1 = $this->buildTf($words1);
         $tf2 = $this->buildTf($words2);
@@ -175,8 +254,8 @@ class SimilarityController extends Controller
     // Menampilkan kata-kata yang sama antara judul usulan dan judul database setelah preprocessing.
     function commonWords($str1, $str2)
     {
-        $words1 = $this->tokenize($str1);
-        $words2 = $this->tokenize($str2);
+        $words1 = $this->tokenSastrawi($str1);
+        $words2 = $this->tokenSastrawi($str2);
         return array_values(array_intersect($words1, $words2));
     }
 }
