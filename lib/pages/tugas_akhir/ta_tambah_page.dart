@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:project_trpl_similarity/config/api_client.dart';
 import 'package:project_trpl_similarity/models/delete_model.dart';
 import 'package:http/http.dart' as http;
+import 'package:project_trpl_similarity/pages/home_page.dart';
 import 'package:project_trpl_similarity/pages/tugas_akhir/tugas_akhir_page.dart';
 
 class TaTambahPage extends StatefulWidget {
@@ -134,11 +135,11 @@ class _TaTambahPageState extends State<TaTambahPage> {
                               tahunController.text,
                             );
                             if (hasilInsert.status) {
-                              Navigator.push(
+                              Navigator.pushAndRemoveUntil(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (_) => TugasAkhirPage(),
-                                ),
+                                  builder: (_) => HomePage(),
+                                ),(route) => false,
                               );
                             } else {
                               ScaffoldMessenger.of(context).showSnackBar(

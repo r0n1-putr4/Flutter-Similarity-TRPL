@@ -10,7 +10,7 @@ class FinalProjectController extends Controller
     public function index()
     {
         // Logic to retrieve and return final projects
-        $finalProjects = FinalProject::all();
+        $finalProjects = FinalProject::orderBy('id', 'DESC')->get();
         if ($finalProjects->isEmpty()) {
             return response()->json(
                 [

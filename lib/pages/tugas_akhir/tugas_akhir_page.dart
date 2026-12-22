@@ -1,14 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:project_trpl_similarity/config/api_client.dart';
-import 'package:project_trpl_similarity/config/session_manager.dart';
 import 'package:project_trpl_similarity/models/delete_model.dart';
 import 'package:project_trpl_similarity/models/tugas_akhir_model.dart';
 import 'package:http/http.dart' as http;
-import 'package:project_trpl_similarity/pages/home_page.dart';
-import 'package:project_trpl_similarity/pages/tugas_akhir/plagiat_page.dart';
 import 'package:project_trpl_similarity/pages/tugas_akhir/ta_tambah_page.dart';
 import 'package:project_trpl_similarity/pages/tugas_akhir/ta_update_page.dart';
-import 'package:project_trpl_similarity/pages/user/login_page.dart';
 
 class TugasAkhirPage extends StatefulWidget {
   const TugasAkhirPage({super.key});
