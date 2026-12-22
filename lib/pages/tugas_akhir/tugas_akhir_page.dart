@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:project_trpl_similarity/config/api_client.dart';
+import 'package:project_trpl_similarity/config/session_manager.dart';
 import 'package:project_trpl_similarity/models/delete_model.dart';
 import 'package:project_trpl_similarity/models/tugas_akhir_model.dart';
 import 'package:http/http.dart' as http;
@@ -99,6 +100,8 @@ class _TugasAkhirPageState extends State<TugasAkhirPage> {
     _tugasAkhir = getTugasAkhir();
   }
 
+  int? is_admin = SessionManager.getIsAdmin();
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -134,7 +137,7 @@ class _TugasAkhirPageState extends State<TugasAkhirPage> {
                                   itemJudulTa.judul,
                                   textAlign: TextAlign.justify,
                                 ),
-                                trailing: PopupMenuButton(
+                                trailing: is_admin == 1 ? PopupMenuButton(
                                   onSelected: (value) {
                                     if (value == 'edit') {
                                       Navigator.push(
@@ -177,7 +180,7 @@ class _TugasAkhirPageState extends State<TugasAkhirPage> {
                                       ),
                                     ),
                                   ],
-                                ),
+                                ) : null,
                               ),
                             ],
                           ),
@@ -191,16 +194,18 @@ class _TugasAkhirPageState extends State<TugasAkhirPage> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: Colors.blue,
-        child: Icon(Icons.add, color: Colors.white),
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => TaTambahPage()),
-          );
-        },
-      ),
+      floatingActionButton: is_admin == 1
+          ? FloatingActionButton(
+              backgroundColor: Colors.blue,
+              child: Icon(Icons.add, color: Colors.white),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => TaTambahPage()),
+                );
+              },
+            )
+          : null,
     );
   }
 }

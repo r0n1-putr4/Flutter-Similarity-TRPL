@@ -129,6 +129,7 @@ class _LoginPageState extends State<LoginPage> {
                                 hasilLogin.dataUser!.id,
                                 hasilLogin.dataUser!.name,
                                 hasilLogin.dataUser!.email,
+                                hasilLogin.dataUser!.is_admin
                               );
 
                               if (!context.mounted) return;

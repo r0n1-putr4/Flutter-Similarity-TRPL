@@ -36,22 +36,26 @@ class DataUser {
   int id;
   String name;
   String email;
+  int is_admin;
 
   DataUser({
     required this.id,
     required this.name,
     required this.email,
+    required this.is_admin
   });
 
   factory DataUser.fromJson(Map<String, dynamic> json) => DataUser(
     id: json["id"],
     name: json["name"],
     email: json["email"],
+    is_admin: json["is_admin"],
   );
 
   Map<String, dynamic> toJson() => {
     "id": id,
     "name": name,
     "email": email,
+    "is_admin": is_admin,
   };
 }
