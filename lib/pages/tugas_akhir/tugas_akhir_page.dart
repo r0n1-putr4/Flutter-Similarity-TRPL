@@ -100,40 +100,12 @@ class _TugasAkhirPageState extends State<TugasAkhirPage> {
   void initState() {
     // TODO: implement initState
     super.initState();
-    checkLogin();
     _tugasAkhir = getTugasAkhir();
-  }
-
-  void checkLogin() async {
-    bool login = SessionManager.isLogin();
-    if (!mounted) return;
-
-    if (!login) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => const LoginPage()),
-      );
-    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text("List Judul Tugas Akhir"),
-        automaticallyImplyLeading: false,
-        actions: [
-          IconButton(
-            icon: Icon(Icons.plagiarism),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => PlagiatPage()),
-              );
-            },
-          ),
-        ],
-      ),
       body: Column(
         children: [
           Expanded(

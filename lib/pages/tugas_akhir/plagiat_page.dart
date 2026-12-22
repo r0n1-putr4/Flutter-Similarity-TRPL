@@ -158,7 +158,6 @@ class _PlagiatPageState extends State<PlagiatPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Plagiat"), centerTitle: true),
       body: Form(
         key: _formKey,
         child: Padding(

@@ -3,6 +3,7 @@ import 'package:project_trpl_similarity/config/api_client.dart';
 import 'package:project_trpl_similarity/models/delete_model.dart';
 import 'package:http/http.dart' as http;
 import 'package:project_trpl_similarity/models/tugas_akhir_model.dart';
+import 'package:project_trpl_similarity/pages/home_page.dart';
 import 'package:project_trpl_similarity/pages/tugas_akhir/tugas_akhir_page.dart';
 
 class TaUpdatePage extends StatefulWidget {
@@ -40,13 +41,13 @@ class _TaUpdatePageState extends State<TaUpdatePage> {
   }
 
   @override
-    void initState() {
-      // TODO: implement initState
-      super.initState();
-      judulController.text = widget.itemTa.judul;
-      abstrakController.text = widget.itemTa.abstrak;
-      tahunController.text = widget.itemTa.tahun;
-    }
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    judulController.text = widget.itemTa.judul;
+    abstrakController.text = widget.itemTa.abstrak;
+    tahunController.text = widget.itemTa.tahun;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -143,14 +144,13 @@ class _TaUpdatePageState extends State<TaUpdatePage> {
                               judulController.text,
                               abstrakController.text,
                               tahunController.text,
-                              widget.itemTa.id
+                              widget.itemTa.id,
                             );
                             if (hasilUpdate.status) {
-                              Navigator.push(
+                              Navigator.pushAndRemoveUntil(
                                 context,
-                                MaterialPageRoute(
-                                  builder: (_) => TugasAkhirPage(),
-                                ),
+                                MaterialPageRoute(builder: (_) => HomePage()),
+                                (route) => false,
                               );
                             } else {
                               ScaffoldMessenger.of(context).showSnackBar(

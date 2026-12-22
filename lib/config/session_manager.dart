@@ -24,7 +24,7 @@ class SessionManager {
   }
 
   static String? getFullname() {
-    return prefs.getString('fullname');
+    return prefs.getString('name');
   }
 
   static int? getId() {
